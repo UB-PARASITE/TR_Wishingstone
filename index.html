@@ -164,5 +164,5 @@ pose();renderStoryChoices();showStorySelect();
 R.setAnimationLoop(ms=>{const dt=Math.min((ms-last)/1000,.1)||0;last=ms;t=(t+dt*D.fps)%(D.n-1);pose();if(pt>=0){pt+=dt*P.fps;if(pt>=P.n-1)stopProp();else poseProp()}O.update();R.render(S,C)});
 
 }).catch(e=>{console.error(e);$('characterScreen').hidden=false;$('characterList').textContent='模型載入失敗：'+e.message});}
-if(activeCharacter){document.body.classList.remove('no-character');const template=$('stageTemplate');if(template){document.body.insertBefore(template.content.cloneNode(true),$('characterScreen'))}$('characterScreen').hidden=true;loadCharacter(activeCharacter)}else{document.body.classList.add('no-character');showCharacterSelect();$('toolbar').style.display='none'}
+if(activeCharacter){document.body.classList.remove('no-character');const template=$('stageTemplate');if(template){document.body.insertBefore(template.content.cloneNode(true),$('characterScreen'));document.body.insertBefore($('toolbar'),$('stage'))}$('characterScreen').hidden=true;loadCharacter(activeCharacter)}else{document.body.classList.add('no-character');showCharacterSelect();$('toolbar').style.display='none'}
 </script></body></html>
