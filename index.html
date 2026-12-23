@@ -7,7 +7,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 body{display:flex;flex-direction:column;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;align-items:center;font-size:13px}
 button,select,label{font:inherit;font-size:13px;background:var(--box);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
-#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:linear-gradient(#27406e,#6b5a8e 65%,#2b2440);background-size:auto;background-position:center;background-repeat:no-repeat}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:linear-gradient(#27406e,#6b5a8e 65%,#2b2440);background-size:contain;background-position:center;background-repeat:no-repeat}
 #v,#cg{position:absolute;inset:0}#v{touch-action:none}#cg{display:none;background:linear-gradient(160deg,#1b2b4d,#3c2f57);background-size:contain;background-position:center;background-repeat:no-repeat}
 #tag{position:absolute;right:8px;top:6px;font-size:11px;opacity:.65;text-align:right;white-space:pre-line;pointer-events:none}
 #box{position:absolute;left:10px;right:10px;bottom:10px;max-width:760px;margin:auto;min-height:104px;background:var(--box);border:1px solid var(--line);border-radius:10px;padding:12px 16px 24px;cursor:pointer;text-align:left}
