@@ -16,7 +16,7 @@ button,select,label{font:inherit;font-size:13px;background:var(--box);color:var(
 #ch{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:10px;width:min(80%,420px)}
 #ch button{font-size:16px;padding:12px;border-color:var(--on)}
 </style></head><body>
-<div class="bar"><select id="sec" aria-label="章節"></select><button id="back">上一句</button><button id="auto" aria-pressed="false">自動：關</button><button id="prop">播放拔槍道具</button><button id="mute">聲音：開</button><label>載入素材<input id="files" type="file" multiple accept="image/*,audio/*" hidden></label></div>
+<div class="bar"><select id="sec" aria-label="章節"></select><button id="back">上一句</button><button id="lang" title="切換語言">한국어</button><button id="auto" aria-pressed="false">自動：關</button><button id="prop">播放拔槍道具</button><button id="mute">聲音：開</button></div>
 <div id="stage"><div id="v"></div><div id="cg"></div><div id="tag"></div><div id="ch"></div>
 <div id="box" role="button" tabindex="0"><div id="who"></div><div id="tx"></div><div id="more">▼ 點一下繼續</div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -68,8 +68,12 @@ function poseProp(){const a=Math.floor(pt),z=Math.min(a+1,P.n-1),k=pt-a;
   b.quaternion.fromArray(PA.q,x*4).normalize().slerp(qb.fromArray(PA.q,y*4).normalize(),k);
   b.position.fromArray(PA.p,x*3).lerp(va.fromArray(PA.p,y*3),k).multiplyScalar(1/32)})}
 $('prop').onclick=playProp;
-const ST=D.story,sections=[...ST.script.map((d,i)=>['劇情 '+(i+1),d]),...ST.default.map((d,i)=>['閒聊 '+(i+1),d])];
-sections.forEach((x,i)=>$('sec').add(new Option(x[0],i)));
+let ST=D.story,sections=[],lang='zh',krStory=null;
+function buildSections(data){return [...data.script.map((d,i)=>[(lang==='zh'?'劇情 ':'스토리 ')+(i+1),d]),...data.default.map((d,i)=>[(lang==='zh'?'閒聊 ':'대화 ')+(i+1),d])];}
+function fillSections(){const old=+$('sec').value||0;sections=buildSections(ST);$('sec').textContent='';sections.forEach((x,i)=>$('sec').add(new Option(x[0],i)));$('sec').value=Math.min(old,sections.length-1);}
+fillSections();
+fetch('https://raw.githubusercontent.com/UB-PARASITE/TR_Wishingstone_data/main/xn/script_xn_kr.txt').then(r=>{if(!r.ok)throw new Error('韓文劇本載入失敗：'+r.status);return r.text()}).then(s=>{krStory=JSON.parse(s.replace(/^\\uFEFF/,''));$('lang').disabled=false}).catch(e=>{console.error(e);$('lang').title='韓文劇本載入失敗'});
+$('lang').disabled=true;
 const base=p=>p.split(/[\\/]/).pop().toLowerCase();
 const DATA_ASSET='https://raw.githubusercontent.com/UB-PARASITE/TR_Wishingstone_data/main/';
 const assets={
@@ -119,8 +123,8 @@ function apply(id){const l=lines[id],p=state||{facial:'0',bg:'',image:'',bgm:'',
  if(l.motion==='park_provoke')playProp();
  if(l.sound&&!muted&&assets[base(l.sound)])new Audio(assets[base(l.sound)]).play().catch(()=>{})}
 const save=()=>hist.push({state,queue:queue.slice()});
-function next(){clearTimeout(timer);
- if(typing){clearInterval(typing);typing=0;$('tx').textContent=full;later();return}
+function next(forceStep=false){clearTimeout(timer);
+ if(typing){clearInterval(typing);typing=0;$('tx').textContent=full;if(!forceStep){later();return}}
  if(state.line.selection)return;
  if(!queue.length){start((+$('sec').value+1)%sections.length);return}
  save();apply(queue.shift())}
@@ -134,7 +138,8 @@ $('back').onclick=()=>{const h=hist.pop();if(!h)return;clearTimeout(timer);state
 $('sec').onchange=()=>start(+$('sec').value);
 $('auto').onclick=()=>{auto=!auto;$('auto').textContent='自動：'+(auto?'開':'關');$('auto').setAttribute('aria-pressed',auto);if(!typing)later()};
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent='聲音：'+(muted?'關':'開');music()};
-$('files').onchange=e=>[...e.target.files].forEach(f=>{const r=new FileReader;r.onload=()=>{assets[f.name.toLowerCase()]=r.result;render(true)};r.readAsDataURL(f)});
+$('lang').onclick=()=>{if(!krStory)return;const index=+$('sec').value,id=state&&state.id;lang=lang==='zh'?'kr':'zh';ST=lang==='kr'?krStory:D.story;fillSections();lines=sections[index][1];hist=[];if(id&&lines[id]){state.line=lines[id];render(true)}else start(index);$('lang').textContent=lang==='zh'?'한국어':'繁體中文';$('lang').title=lang==='zh'?'切換至韓文':'Switch to Traditional Chinese'};
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;if(e.target&&['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();next(true)}else if(e.key==='ArrowLeft'){e.preventDefault();$('back').click()}});
 const Z=ST.center_z||150;
 new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);C.aspect=w/h;C.fov=w<h?44:32;C.updateProjectionMatrix()}).observe(el);
 C.position.set(el.clientWidth<el.clientHeight?290:235,Z+12,8);O.target.set(0,Z,0);O.enablePan=false;O.minDistance=80;O.maxDistance=600;O.update();
