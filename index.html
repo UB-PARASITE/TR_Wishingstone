@@ -122,7 +122,7 @@ function render(instant){
  $('stage').style.setProperty('--stage-bg',bg?'url("'+bg+'")':'none');
  $('cg').style.display=s.image?'block':'none';$('cg').style.backgroundImage=cg?'url("'+cg+'")':'';
  const note=[];if(s.image&&!cg)note.push((lang==='kr'?'이미지 로드 실패: ':'插圖未載入：')+base(s.image));else if(s.bg&&!bg&&!s.image)note.push((lang==='kr'?'배경 로드 실패: ':'背景未載入：')+base(s.bg));
- if(s.bgm&&s.bgm!=='off')note.push('♪ '+base(s.bgm));if(l.sound)note.push((lang==='kr'?'효과음: ':'音效：')+base(l.sound));
+ 
  if(s.motion==='park_provoke')note.push(lang==='kr'?'park_provoke: 소품 연출 전용':'park_provoke：僅道具演出');else if(s.motion!=='ready')note.push((lang==='kr'?'동작 누락 ':'缺少動作 ')+s.motion+'.a1');
  $('tag').textContent=note.join('\n');
  $('who').textContent=s.who;full=s.text;clearInterval(typing);typing=0;
