@@ -88,7 +88,7 @@ function updateUILanguage(){const kr=lang==='kr';document.documentElement.lang=k
 fillSections();
 function renderStoryChoices(){$('storyHeading').textContent=lang==='zh'?'選擇劇情':'스토리 선택';$('storySub').textContent=(activeCharacter?(lang==='kr'?(activeCharacter.nameKr||activeCharacter.name):activeCharacter.name):'')+(lang==='zh'?'・選擇要播放的劇情或閒聊':'・재생할 스토리 또는 대화 선택');const list=$('storyList');list.textContent='';sections.forEach((item,i)=>{const b=document.createElement('button');b.type='button';b.className='choice-card';b.innerHTML='<span class="choice-icon">▶</span><strong></strong><small></small>';b.querySelector('strong').textContent=item[0];b.querySelector('small').textContent=lang==='zh'?'開始播放':'재생 시작';b.onclick=()=>{$('storyScreen').hidden=true;$('toolbar').style.display='flex';$('stage').style.display='block';start(i);requestAnimationFrame(()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()})};list.appendChild(b)})}
 function showStorySelect(){$('characterScreen').hidden=true;$('storyScreen').hidden=false;$('toolbar').style.display='none';$('stage').style.display='none';updateUILanguage()}
-fetch(character.scriptKrUrl).then(r=>{if(!r.ok)throw new Error('韓文劇本載入失敗：'+r.status);return r.text()}).then(s=>{krStory=JSON.parse(s.replace(/^\\uFEFF/,''));$('lang').disabled=false}).catch(e=>{console.error(e);$('lang').title='韓文劇本載入失敗'});
+fetch(character.scriptKrUrl).then(r=>{if(!r.ok)throw new Error('韓文劇本載入失敗：'+r.status);return r.text()}).then(s=>{krStory=JSON.parse(s.replace(/^\uFEFF/,'').trim());$('lang').disabled=false}).catch(e=>{console.error(e);$('lang').title='韓文劇本載入失敗'});
 $('lang').disabled=true;
 const base=p=>p.split(/[\\/]/).pop().toLowerCase();
 const DATA_ASSET=DATA_ROOT;
@@ -154,7 +154,7 @@ $('back').onclick=()=>{const h=hist.pop();if(!h)return;clearTimeout(timer);state
 $('sec').onchange=()=>start(+$('sec').value);
 $('auto').onclick=()=>{auto=!auto;$('auto').setAttribute('aria-pressed',auto);updateUILanguage();if(!typing)later()};
 $('mute').onclick=()=>{muted=!muted;updateUILanguage();music()};
-$('lang').onclick=()=>{if(!krStory)return;const index=+$('sec').value,id=state&&state.id;lang=lang==='zh'?'kr':'zh';ST=lang==='kr'?krStory:D.story;fillSections();lines=sections[index][1];hist=[];if(id&&lines[id]){state.line=lines[id];render(true)}else start(index);updateUILanguage()};updateUILanguage();
+$('lang').onclick=()=>{if(!krStory)return;const index=+$('sec').value,id=state&&state.id;lang=lang==='zh'?'kr':'zh';ST=lang==='kr'?krStory:D.story;fillSections();lines=sections[index][1];hist=[];if(id&&Object.prototype.hasOwnProperty.call(lines,id)){queue=queue.filter(k=>Object.prototype.hasOwnProperty.call(lines,k));apply(id)}else start(index);updateUILanguage()};updateUILanguage();
 document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;if(e.target&&['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();next(true)}else if(e.key==='ArrowLeft'){e.preventDefault();$('back').click()}});
 const Z=ST.center_z||150;
 new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);C.aspect=w/h;C.fov=w<h?44:32;C.updateProjectionMatrix()}).observe(el);
