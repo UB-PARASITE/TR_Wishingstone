@@ -80,7 +80,7 @@ function poseProp(){const a=Math.floor(pt),z=Math.min(a+1,P.n-1),k=pt-a;
   b.scale.fromArray(PA.s,x*3).lerp(va.fromArray(PA.s,y*3),k).multiplyScalar(.001);
   b.quaternion.fromArray(PA.q,x*4).normalize().slerp(qb.fromArray(PA.q,y*4).normalize(),k);
   b.position.fromArray(PA.p,x*3).lerp(va.fromArray(PA.p,y*3),k).multiplyScalar(1/32)})}
-$('prop').onclick=playProp;
+
 let ST=D.story,sections=[],krStory=null;
 function buildSections(data){return [...data.script.map((d,i)=>[(lang==='zh'?'劇情 ':'스토리 ')+(i+1),d]),...data.default.map((d,i)=>[(lang==='zh'?'閒聊 ':'대화 ')+(i+1),d])];}
 function fillSections(){const old=+$('sec').value||0;sections=buildSections(ST);$('sec').textContent='';sections.forEach((x,i)=>$('sec').add(new Option(x[0],i)));$('sec').value=Math.min(old,sections.length-1);renderStoryChoices()}
