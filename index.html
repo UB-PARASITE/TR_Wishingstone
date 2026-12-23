@@ -29,7 +29,7 @@ const R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.mi
 const S=new T.Scene,C=new T.PerspectiveCamera(35,1,5,5000),O=new T.OrbitControls(C,R.domElement);
 S.add(new T.HemisphereLight(0xffffff,0x9a88bb,.95));const L=new T.DirectionalLight(0xffffff,.3);L.position.set(1,1,.5);S.add(L);
 
-const root=new T.Group;root.rotation.x=-Math.PI/2;S.add(root);
+const root=new T.Group;root.rotation.x=-Math.PI/2;root.scale.setScalar(.75);S.add(root);
 const tl=new T.TextureLoader,tx={};for(const k in D.tex){const t=tx[k]=tl.load(D.tex[k]);t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping}
 const rest=new Float32Array(buf(D.rest)),bones=D.par.map(()=>new T.Bone),tmp=new T.Object3D;
 bones.forEach((b,i)=>{b.scale.fromArray(rest,i*10);b.quaternion.fromArray(rest,i*10+3);b.position.fromArray(rest,i*10+7);(D.par[i]<0?tmp:bones[D.par[i]]).add(b)});
