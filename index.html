@@ -116,6 +116,7 @@ function music(){const n=state.bgm&&state.bgm!=='off'?base(state.bgm):'';
  bgm.muted=muted;if(bgmName)bgm.play().catch(()=>{})}
 function render(instant){
  const s=state,l=s.line||{};
+ root.visible=!!s.who;
  faces.forEach(m=>m.map=tx['xn_face_'+s.facial+'.png.dds']||m.map);
  const bg=s.bg&&assets[base(s.bg)],cg=s.image&&assets[base(s.image)];
  $('stage').style.backgroundImage=bg?'url("'+bg+'")':'';
