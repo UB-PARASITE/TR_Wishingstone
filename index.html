@@ -21,7 +21,6 @@ button,select,label{font:inherit;font-size:13px;background:var(--box);color:var(
 <div id="box" role="button" tabindex="0"><div id="who"></div><div id="tx"></div><div id="more">▼ 點一下繼續</div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DDSLoader.js"></script>
 <script>
 fetch('xn/model.json').then(r=>{if(!r.ok)throw new Error('模型資料載入失敗：'+r.status);return r.json()}).then(D=>{
 T=THREE,$=i=>document.getElementById(i),el=$('v');
@@ -31,21 +30,7 @@ const S=new T.Scene,C=new T.PerspectiveCamera(35,1,5,5000),O=new T.OrbitControls
 S.add(new T.HemisphereLight(0xffffff,0x9a88bb,.95));const L=new T.DirectionalLight(0xffffff,.3);L.position.set(1,1,.5);S.add(L);
 
 const root=new T.Group;root.rotation.x=-Math.PI/2;S.add(root);
-const tl=new T.TextureLoader,tx={},texUsers={};
-const ddsFiles=new Set([
-'xn_downbody_001.dds','xn_face_0.png.dds','xn_face_1.png.dds','xn_face_2.png.dds','xn_face_3.png.dds','xn_face_4.png.dds','xn_face_5.png.dds','xn_face_6.png.dds','xn_face_7.png.dds','xn_face_8.png.dds','xn_face_9.png.dds','xn_face_10.png.dds','xn_face_11.png.dds','xn_face_12.png.dds','xn_face_13.png.dds','xn_face_14.png.dds','xn_face_15.png.dds','xn_face_16.png.dds','xn_face_17.png.dds','xn_face_18.png.dds','xn_foot_0002.dds','xn_foot_003_a3.dds','xn_hand_001.dds','xn_head_001.dds','xn_head_001_1.dds','xn_topbody_001.dds','xn_topbody_1_a3.dds'
-]);
-for(const k in D.tex){
- const fallback=tl.load(D.tex[k]);fallback.flipY=false;fallback.wrapS=fallback.wrapT=T.RepeatWrapping;tx[k]=fallback;
- if(ddsFiles.has(k)&&T.DDSLoader){
-  try{
-   new T.DDSLoader().load('xn/'+k,t=>{
-    t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;tx[k]=t;
-    (texUsers[k]||[]).forEach(m=>{m.map=t;m.needsUpdate=true});
-   },undefined,err=>console.warn('DDS貼圖載入失敗，改用內嵌貼圖：'+k,err));
-  }catch(e){console.warn('DDS貼圖初始化失敗，使用內嵌貼圖：'+k,e)}
- }
-}
+const tl=new T.TextureLoader,tx={};for(const k in D.tex){const t=tx[k]=tl.load(D.tex[k]);t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping}
 const rest=new Float32Array(buf(D.rest)),bones=D.par.map(()=>new T.Bone),tmp=new T.Object3D;
 bones.forEach((b,i)=>{b.scale.fromArray(rest,i*10);b.quaternion.fromArray(rest,i*10+3);b.position.fromArray(rest,i*10+7);(D.par[i]<0?tmp:bones[D.par[i]]).add(b)});
 tmp.updateMatrixWorld(true);
@@ -58,7 +43,6 @@ function geo(p){const g=new T.BufferGeometry,A=(n,a,k)=>g.setAttribute(n,new T.B
 const faces=[];
 for(const p of D.parts){
  const m=new T.MeshToonMaterial({skinning:true,side:T.DoubleSide,map:p.t?tx[p.t]:null,alphaTest:p.t&&p.t.includes('_a3')?.5:0});
- if(p.t)(texUsers[p.t]||(texUsers[p.t]=[])).push(m);
  if(p.key==='xn_face_001'||p.key==='xn_head_001_1')faces.push(m);
  const mesh=new T.SkinnedMesh(geo(p),m);root.add(mesh);mesh.bind(skel,new T.Matrix4);mesh.frustumCulled=false}
 const i16=x=>new Int16Array(buf(x)),A={s:i16(D.s),q:i16(D.q),p:i16(D.p)},qb=new T.Quaternion,va=new T.Vector3,N=D.par.length;
