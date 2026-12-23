@@ -15,14 +15,22 @@ button,select,label{font:inherit;font-size:13px;background:var(--box);color:var(
 #more{position:absolute;right:14px;bottom:6px;font-size:12px;opacity:.7}
 #ch{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:10px;width:min(80%,420px)}
 #ch button{font-size:16px;padding:12px;border-color:var(--on)}
-</style></head><body>
-<div class="bar"><select id="sec" aria-label="章節"></select><button id="back">上一句</button><button id="lang" title="切換語言">한국어</button><button id="auto" aria-pressed="false">自動：關</button><button id="prop">播放拔槍道具</button><button id="mute">聲音：開</button></div>
+.screen{flex:1;min-height:0;overflow:auto;padding:clamp(20px,5vw,56px);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at 50% 0%,#263b63 0%,#10182a 68%)}.screen[hidden]{display:none!important}.screen h1{margin:0;font-size:clamp(25px,4vw,38px);letter-spacing:.08em}.screen-sub{margin:0;color:#b8c5e2;text-align:center}.choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),280px));justify-content:center;gap:16px;width:min(100%,900px)}.choice-card{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:linear-gradient(145deg,rgba(39,59,94,.92),rgba(14,22,42,.96));border:1px solid #5b709c;border-radius:14px;color:var(--fg);cursor:pointer;transition:transform .18s,border-color .18s}.choice-card:hover{transform:translateY(-3px);border-color:var(--on)}.choice-card strong{font-size:21px}.choice-card small{color:#b8c5e2;font-size:13px}.choice-icon{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;border:1px solid #8799bd;background:#182844;color:var(--on);font-size:30px}.bar{display:none}#stage{display:none}</style></head><body>
+<section id="characterScreen" class="screen"><h1>選擇角色</h1><p class="screen-sub">選擇要進入劇情的角色</p><div id="characterList" class="choice-grid"></div></section><section id="storyScreen" class="screen" hidden><h1 id="storyHeading">選擇劇情</h1><p class="screen-sub" id="storySub"></p><div id="storyList" class="choice-grid"></div><button id="storyBack" type="button">返回角色選擇</button></section>
+<div class="bar" id="toolbar"><button id="toCharacters">角色選擇</button><button id="toStories">劇情選擇</button><select id="sec" aria-label="章節"></select><button id="back">上一句</button><button id="lang" title="切換語言">한국어</button><button id="auto" aria-pressed="false">自動：關</button><button id="prop">播放拔槍道具</button><button id="mute">聲音：開</button></div>
 <div id="stage"><div id="v"></div><div id="cg"></div><div id="tag"></div><div id="ch"></div>
 <div id="box" role="button" tabindex="0"><div id="who"></div><div id="tx"></div><div id="more">▼ 點一下繼續</div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
-fetch('https://raw.githubusercontent.com/UB-PARASITE/TR_Wishingstone_data/main/xn/model.json').then(r=>{if(!r.ok)throw new Error('模型資料載入失敗：'+r.status);return r.json()}).then(D=>{
+const $=i=>document.getElementById(i);
+const DATA_ROOT='https://raw.githubusercontent.com/UB-PARASITE/TR_Wishingstone_data/main/';
+const CHARACTER_CATALOG=[{id:'sionel',name:'斯奧萊爾',description:'願望之石・目前可用角色',modelUrl:DATA_ROOT+'xn/model.json',scriptUrl:DATA_ROOT+'xn/script_xn.txt',scriptKrUrl:DATA_ROOT+'xn/script_xn_kr.txt'}];
+function renderCharacterSelect(){const list=$('characterList');list.textContent='';CHARACTER_CATALOG.forEach(ch=>{const b=document.createElement('button');b.type='button';b.className='choice-card';b.innerHTML='<span class="choice-icon">✦</span><strong></strong><small></small>';b.querySelector('strong').textContent=ch.name;b.querySelector('small').textContent=ch.description;b.onclick=()=>{location.href='?character='+encodeURIComponent(ch.id)};list.appendChild(b)})}
+function showCharacterSelect(){$('characterScreen').hidden=false;$('storyScreen').hidden=true;$('toolbar').style.display='none';$('stage').style.display='none'}
+renderCharacterSelect();$('storyBack').onclick=()=>location.href='?';$('toCharacters').onclick=()=>location.href='?';$('toStories').onclick=()=>showStorySelect();
+const activeCharacter=CHARACTER_CATALOG.find(x=>x.id===new URLSearchParams(location.search).get('character'));
+function loadCharacter(character){$('characterScreen').hidden=true;fetch(character.modelUrl).then(r=>{if(!r.ok)throw new Error('模型資料載入失敗：'+r.status);return r.json()}).then(D=>{
 T=THREE,$=i=>document.getElementById(i),el=$('v');
 const buf=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
 const R=new T.WebGLRenderer({antialias:true,alpha:true});R.toneMapping=T.NoToneMapping;R.outputEncoding=T.sRGBEncoding;R.setPixelRatio(Math.min(devicePixelRatio,2));el.appendChild(R.domElement);
@@ -70,12 +78,14 @@ function poseProp(){const a=Math.floor(pt),z=Math.min(a+1,P.n-1),k=pt-a;
 $('prop').onclick=playProp;
 let ST=D.story,sections=[],lang='zh',krStory=null;
 function buildSections(data){return [...data.script.map((d,i)=>[(lang==='zh'?'劇情 ':'스토리 ')+(i+1),d]),...data.default.map((d,i)=>[(lang==='zh'?'閒聊 ':'대화 ')+(i+1),d])];}
-function fillSections(){const old=+$('sec').value||0;sections=buildSections(ST);$('sec').textContent='';sections.forEach((x,i)=>$('sec').add(new Option(x[0],i)));$('sec').value=Math.min(old,sections.length-1);}
+function fillSections(){const old=+$('sec').value||0;sections=buildSections(ST);$('sec').textContent='';sections.forEach((x,i)=>$('sec').add(new Option(x[0],i)));$('sec').value=Math.min(old,sections.length-1);renderStoryChoices()}
 fillSections();
-fetch('https://raw.githubusercontent.com/UB-PARASITE/TR_Wishingstone_data/main/xn/script_xn_kr.txt').then(r=>{if(!r.ok)throw new Error('韓文劇本載入失敗：'+r.status);return r.text()}).then(s=>{krStory=JSON.parse(s.replace(/^\\uFEFF/,''));$('lang').disabled=false}).catch(e=>{console.error(e);$('lang').title='韓文劇本載入失敗'});
+function renderStoryChoices(){$('storyHeading').textContent=lang==='zh'?'選擇劇情':'스토리 선택';$('storySub').textContent=(activeCharacter?activeCharacter.name:'')+(lang==='zh'?'・選擇要播放的劇情或閒聊':'・재생할 스토리 또는 대화 선택');const list=$('storyList');list.textContent='';sections.forEach((item,i)=>{const b=document.createElement('button');b.type='button';b.className='choice-card';b.innerHTML='<span class="choice-icon">▶</span><strong></strong><small></small>';b.querySelector('strong').textContent=item[0];b.querySelector('small').textContent=lang==='zh'?'開始播放':'재생 시작';b.onclick=()=>{$('storyScreen').hidden=true;$('toolbar').style.display='flex';$('stage').style.display='block';start(i);requestAnimationFrame(()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()})};list.appendChild(b)})}
+function showStorySelect(){$('characterScreen').hidden=true;$('storyScreen').hidden=false;$('toolbar').style.display='none';$('stage').style.display='none'}
+fetch(character.scriptKrUrl).then(r=>{if(!r.ok)throw new Error('韓文劇本載入失敗：'+r.status);return r.text()}).then(s=>{krStory=JSON.parse(s.replace(/^\\uFEFF/,''));$('lang').disabled=false}).catch(e=>{console.error(e);$('lang').title='韓文劇本載入失敗'});
 $('lang').disabled=true;
 const base=p=>p.split(/[\\/]/).pop().toLowerCase();
-const DATA_ASSET='https://raw.githubusercontent.com/UB-PARASITE/TR_Wishingstone_data/main/';
+const DATA_ASSET=DATA_ROOT;
 const assets={
  'dreamstone_bg88.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg88.png.png',
  'dreamstone_bg107.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg107.png.png',
@@ -143,8 +153,9 @@ document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.rep
 const Z=ST.center_z||150;
 new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);C.aspect=w/h;C.fov=w<h?44:32;C.updateProjectionMatrix()}).observe(el);
 C.position.set(el.clientWidth<el.clientHeight?290:235,Z+12,8);O.target.set(0,Z,0);O.enablePan=false;O.minDistance=80;O.maxDistance=600;O.update();
-start(0);pose();
+pose();renderStoryChoices();showStorySelect();
 R.setAnimationLoop(ms=>{const dt=Math.min((ms-last)/1000,.1)||0;last=ms;t=(t+dt*D.fps)%(D.n-1);pose();if(pt>=0){pt+=dt*P.fps;if(pt>=P.n-1)stopProp();else poseProp()}O.update();R.render(S,C)});
 
-}).catch(e=>{console.error(e);document.getElementById('tag').textContent='模型載入失敗：'+e.message});
+}).catch(e=>{console.error(e);$('characterScreen').hidden=false;$('characterList').textContent='模型載入失敗：'+e.message});}
+if(activeCharacter)loadCharacter(activeCharacter);
 </script></body></html>
