@@ -70,7 +70,26 @@ function poseProp(){const a=Math.floor(pt),z=Math.min(a+1,P.n-1),k=pt-a;
 $('prop').onclick=playProp;
 const ST=D.story,sections=[...ST.script.map((d,i)=>['劇情 '+(i+1),d]),...ST.default.map((d,i)=>['閒聊 '+(i+1),d])];
 sections.forEach((x,i)=>$('sec').add(new Option(x[0],i)));
-const assets={},base=p=>p.split(/[\\/]/).pop().toLowerCase();
+const base=p=>p.split(/[\\/]/).pop().toLowerCase();
+const DATA_ASSET='https://raw.githubusercontent.com/UB-PARASITE/TR_Wishingstone_data/main/';
+const assets={
+ 'dreamstone_bg88.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg88.png.png',
+ 'dreamstone_bg107.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg107.png.png',
+ 'dreamstone_bg121.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg121.png.png',
+ 'dreamstone_bg122.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg122.png.png',
+ 'dreamstone_bg04.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg04.png.png',
+ 'dreamstone_bg137.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg137.png.png',
+ 'wishstone_relaxintosleepalt1.ogg':DATA_ASSET+'sound/bgm/wishstone_relaxintosleepalt1.ogg',
+ 'wishstone_smilingbabyalt1.ogg':DATA_ASSET+'sound/bgm/wishstone_smilingbabyalt1.ogg',
+ 'relay_racing_oxygen_training.ogg':DATA_ASSET+'sound/bgm/relay_racing_oxygen_training.ogg',
+ 'item_training_emotion_island.ogg':DATA_ASSET+'sound/bgm/item_training_emotion_island.ogg',
+ 'wishstone_adreamworld.ogg':DATA_ASSET+'sound/bgm/wishstone_adreamworld.ogg',
+ 'wishstone_beliefinpassion.ogg':DATA_ASSET+'sound/bgm/wishstone_beliefinpassion.ogg',
+ 'wishstone_unrest.wav':DATA_ASSET+'sound/wishstone_unrest.wav',
+ 'wishstone_effect10.wav':DATA_ASSET+'sound/wishstone_effect10.wav',
+ 'wishstone_walk2.wav':DATA_ASSET+'sound/wishstone_walk2.wav',
+ 'wishstone_effect1.wav':DATA_ASSET+'sound/wishstone_effect1.wav'
+};
 let lines,queue,state,hist=[],full='',typing=0,auto=false,timer=0,muted=false,bgm=new Audio,bgmName='';bgm.loop=true;
 function music(){const n=state.bgm&&state.bgm!=='off'?base(state.bgm):'';
  if(n!==bgmName){bgm.pause();bgmName='';if(assets[n]){bgm.src=assets[n];bgmName=n}}
