@@ -110,8 +110,8 @@ const assets={
  'wishstone_walk2.wav':DATA_ASSET+'sound/wishstone_walk2.wav',
  'wishstone_effect1.wav':DATA_ASSET+'sound/wishstone_effect1.wav'
 };
-let lines,queue,state,hist=[],full='',typing=0,auto=false,timer=0,muted=false,bgm=new Audio,bgmName='';bgm.loop=true;
-function music(){const n=state.bgm&&state.bgm!=='off'?base(state.bgm):'';
+let lines,queue,state,hist=[],full='',typing=0,auto=false,timer=0,muted=false,suppressAudio=false,bgm=new Audio,bgmName='';bgm.loop=true;
+function music(){if(suppressAudio)return;const n=state.bgm&&state.bgm!=='off'?base(state.bgm):'';
  if(n!==bgmName){bgm.pause();bgmName='';if(assets[n]){bgm.src=assets[n];bgmName=n}}
  bgm.muted=muted;if(bgmName)bgm.play().catch(()=>{})}
 function render(instant){
@@ -138,7 +138,7 @@ function apply(id){const l=lines[id],p=state||{facial:'0',bg:'',image:'',bgm:'',
   bgm:l.bgm??p.bgm,motion:l.motion??'ready',who:l.text===undefined?p.who:(l.name||''),text:l.text===undefined?p.text:l.text.replace(/<br\s*\/?>/gi,'\n')};
  render(l.text===undefined);
  if(l.motion==='park_provoke')playProp();
- if(l.sound&&!muted&&assets[base(l.sound)])new Audio(assets[base(l.sound)]).play().catch(()=>{})}
+ if(!suppressAudio&&l.sound&&!muted&&assets[base(l.sound)])new Audio(assets[base(l.sound)]).play().catch(()=>{})}
 const save=()=>hist.push({state,queue:queue.slice()});
 function next(forceStep=false){clearTimeout(timer);
  if(typing){clearInterval(typing);typing=0;$('tx').textContent=full;if(!forceStep){later();return}}
@@ -155,7 +155,7 @@ $('back').onclick=()=>{const h=hist.pop();if(!h)return;clearTimeout(timer);state
 $('sec').onchange=()=>start(+$('sec').value);
 $('auto').onclick=()=>{auto=!auto;$('auto').setAttribute('aria-pressed',auto);updateUILanguage();if(!typing)later()};
 $('mute').onclick=()=>{muted=!muted;updateUILanguage();music()};
-$('lang').onclick=()=>{if(!krStory)return;const index=+$('sec').value,id=state&&state.id;lang=lang==='zh'?'kr':'zh';ST=lang==='kr'?krStory:D.story;fillSections();lines=sections[index][1];hist=[];if(id&&Object.prototype.hasOwnProperty.call(lines,id)){queue=queue.filter(k=>Object.prototype.hasOwnProperty.call(lines,k));apply(id)}else start(index);updateUILanguage()};updateUILanguage();
+$('lang').onclick=()=>{if(!krStory)return;const index=+$('sec').value,id=state&&state.id;lang=lang==='zh'?'kr':'zh';ST=lang==='kr'?krStory:D.story;fillSections();lines=sections[index][1];hist=[];suppressAudio=true;try{if(id&&Object.prototype.hasOwnProperty.call(lines,id)){queue=queue.filter(k=>Object.prototype.hasOwnProperty.call(lines,k));apply(id)}else start(index)}finally{suppressAudio=false}updateUILanguage()};updateUILanguage();
 document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;if(e.target&&['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();next(true)}else if(e.key==='ArrowLeft'){e.preventDefault();$('back').click()}});
 const Z=ST.center_z||150;
 new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);C.aspect=w/h;C.fov=w<h?44:32;C.updateProjectionMatrix()}).observe(el);
