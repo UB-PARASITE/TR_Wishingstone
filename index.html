@@ -31,7 +31,7 @@ function showCharacterSelect(){$('characterScreen').hidden=false;$('storyScreen'
 renderCharacterSelect();$('storyBack').onclick=()=>location.href='?';$('toCharacters').onclick=()=>location.href='?';$('toStories').onclick=()=>showStorySelect();
 const activeCharacter=CHARACTER_CATALOG.find(x=>x.id===new URLSearchParams(location.search).get('character'));
 function loadCharacter(character){$('characterScreen').hidden=true;fetch(character.modelUrl).then(r=>{if(!r.ok)throw new Error('模型資料載入失敗：'+r.status);return r.json()}).then(D=>{
-T=THREE,$=i=>document.getElementById(i),el=$('v');
+T=THREE;el=$('v');
 const buf=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
 const R=new T.WebGLRenderer({antialias:true,alpha:true});R.toneMapping=T.NoToneMapping;R.outputEncoding=T.sRGBEncoding;R.setPixelRatio(Math.min(devicePixelRatio,2));el.appendChild(R.domElement);
 const S=new T.Scene,C=new T.PerspectiveCamera(35,1,5,5000),O=new T.OrbitControls(C,R.domElement);
