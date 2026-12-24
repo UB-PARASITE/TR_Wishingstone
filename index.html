@@ -7,30 +7,44 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 body{display:flex;flex-direction:column;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;align-items:center;font-size:13px}
 button,select,label{font:inherit;font-size:13px;background:var(--box);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
-#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:linear-gradient(#27406e,#6b5a8e 65%,#2b2440);background-size:contain;background-position:center;background-repeat:no-repeat}
-#v,#cg{position:absolute;inset:0}#v{touch-action:none}#cg{display:none;background:linear-gradient(160deg,#1b2b4d,#3c2f57);background-size:contain;background-position:center;background-repeat:no-repeat}
+#stage{position:relative;isolation:isolate;flex:1;min-height:0;overflow:hidden;background:linear-gradient(#27406e,#6b5a8e 65%,#2b2440)}#stage::before,#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--stage-bg,none);background-position:center;background-repeat:no-repeat}#stage::before{z-index:0;background-size:cover;filter:blur(20px);transform:scale(1.06);opacity:.58}#stage::after{z-index:1;background-size:contain}
+#v,#cg{position:absolute;inset:0;z-index:2}#v{touch-action:none}#cg{display:none;background:linear-gradient(160deg,#1b2b4d,#3c2f57);background-size:contain;background-position:center;background-repeat:no-repeat}#tag,#ch{z-index:3}#box{z-index:4}
 #tag{position:absolute;right:8px;top:6px;font-size:11px;opacity:.65;text-align:right;white-space:pre-line;pointer-events:none}
-#box{position:absolute;left:10px;right:10px;bottom:10px;max-width:760px;margin:auto;min-height:104px;background:var(--box);border:1px solid var(--line);border-radius:10px;padding:12px 16px 24px;cursor:pointer;text-align:left}
-#who{color:var(--on);font-weight:700;margin-bottom:4px}#tx{white-space:pre-line;line-height:1.7;font-size:16px}
+#box{position:absolute;left:3%;right:3%;bottom:12px;max-width:1160px;margin:auto;min-height:150px;background:var(--box);border:1px solid var(--line);border-radius:12px;padding:18px 24px 32px;cursor:pointer;text-align:left;box-sizing:border-box}
+#who{color:var(--on);font-weight:700;margin-bottom:8px;font-size:17px}#tx{white-space:pre-line;line-height:1.8;font-size:18px}
 #more{position:absolute;right:14px;bottom:6px;font-size:12px;opacity:.7}
 #ch{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:10px;width:min(80%,420px)}
 #ch button{font-size:16px;padding:12px;border-color:var(--on)}
-</style></head><body>
-<div class="bar"><select id="sec" aria-label="章節"></select><button id="back">上一句</button><button id="lang" title="切換語言">한국어</button><button id="auto" aria-pressed="false">自動：關</button><button id="prop">播放拔槍道具</button><button id="mute">聲音：開</button></div>
-<div id="stage"><div id="v"></div><div id="cg"></div><div id="tag"></div><div id="ch"></div>
-<div id="box" role="button" tabindex="0"><div id="who"></div><div id="tx"></div><div id="more">▼ 點一下繼續</div></div></div>
+.screen{position:fixed;inset:0;z-index:99999;background:#10182a!important;flex:1;min-height:0;overflow:auto;padding:clamp(20px,5vw,56px);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at 50% 0%,#263b63 0%,#10182a 68%)}.screen[hidden]{display:none!important}.screen h1{margin:0;font-size:clamp(25px,4vw,38px);letter-spacing:.08em}.screen-sub{margin:0;color:#b8c5e2;text-align:center}.choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),280px));justify-content:center;gap:16px;width:min(100%,900px)}.choice-card{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:linear-gradient(145deg,rgba(39,59,94,.92),rgba(14,22,42,.96));border:1px solid #5b709c;border-radius:14px;color:var(--fg);cursor:pointer;transition:transform .18s,border-color .18s}.choice-card:hover{transform:translateY(-3px);border-color:var(--on)}.choice-card strong{font-size:21px}.choice-card small{color:#b8c5e2;font-size:13px}.choice-icon{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;border:1px solid #8799bd;background:#182844;color:var(--on);font-size:30px}.bar{display:none}#stage{display:none}body.no-character #stage,body.no-character #toolbar{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}body.no-character #v,body.no-character #cg{display:none!important}body.no-character #characterScreen{display:flex!important;position:fixed!important;inset:0!important;z-index:999999!important;background:#10182a!important;opacity:1!important;visibility:visible!important}
+#globalControls{position:fixed;z-index:1000001;top:10px;right:12px}.screen{padding-top:64px}
+@media(max-width:600px){#box{left:2%;right:2%;bottom:8px;min-height:132px;padding:14px 16px 30px}#tx{font-size:16px}#who{font-size:15px}}</style></head><body>
+<div id="globalControls"><button id="lang" title="切換語言">한국어</button></div><select id="sec" aria-label="章節" hidden></select><section id="characterScreen" class="screen"><h1 id="characterHeading">選擇角色</h1><p class="screen-sub">選擇要進入劇情的角色</p><div id="characterList" class="choice-grid"></div></section><section id="storyScreen" class="screen" hidden><h1 id="storyHeading">選擇劇情</h1><p class="screen-sub" id="storySub"></p><div id="storyList" class="choice-grid"></div><button id="storyBack" type="button">返回角色選擇</button></section>
+<div class="bar" id="toolbar"><button id="backToList">返回列表</button><button id="back">上一句</button><button id="auto" aria-pressed="false">自動：關</button><button id="mute">聲音：開</button></div>
+<template id="stageTemplate"><div id="stage"><div id="v"></div><div id="cg"></div><div id="tag"></div><div id="ch"></div>
+<div id="box" role="button" tabindex="0"><div id="who"></div><div id="tx"></div><div id="more">▼ 點一下繼續</div></div></div></template>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="fx.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
-fetch('https://raw.githubusercontent.com/UB-PARASITE/TR_Wishingstone_data/main/xn/model.json').then(r=>{if(!r.ok)throw new Error('模型資料載入失敗：'+r.status);return r.json()}).then(D=>{
-T=THREE,$=i=>document.getElementById(i),el=$('v');
+const $=i=>document.getElementById(i);
+let lang=new URLSearchParams(location.search).get('lang')==='kr'?'kr':'zh';
+const DATA_ROOT='https://raw.githubusercontent.com/UB-PARASITE/TR_Wishingstone_data/main/';
+const CHARACTER_CATALOG=[{id:'sionel',name:'斯奧萊爾',nameKr:'시오넬',description:'願望之石・目前可用角色',descriptionKr:'소원의 돌 · 현재 이용 가능한 캐릭터',modelUrl:DATA_ROOT+'xn/model.json',scriptUrl:DATA_ROOT+'xn/script_xn.txt',scriptKrUrl:DATA_ROOT+'xn/script_xn_kr.txt'}];
+function renderCharacterSelect(){const list=$('characterList');list.textContent='';CHARACTER_CATALOG.forEach(ch=>{const b=document.createElement('button');b.type='button';b.className='choice-card';b.innerHTML='<span class="choice-icon">✦</span><strong></strong><small></small>';b.querySelector('strong').textContent=lang==='kr'?(ch.nameKr||ch.name):ch.name;b.querySelector('small').textContent=lang==='kr'?(ch.descriptionKr||ch.description):ch.description;b.onclick=()=>{location.href='?character='+encodeURIComponent(ch.id)+'&lang='+lang};list.appendChild(b)})}
+function showCharacterSelect(){$('characterScreen').hidden=false;$('storyScreen').hidden=true;$('toolbar').style.display='none';const stage=$('stage');if(stage)stage.remove()}
+function updateLandingLanguage(){const kr=lang==='kr';document.documentElement.lang=kr?'ko':'zh-Hant';$('lang').textContent=kr?'繁體中文':'한국어';$('lang').title=kr?'중국어 번체로 전환':'한국어로 전환';$('characterHeading').textContent=kr?'캐릭터 선택':'選擇角色';$('characterScreen').querySelector('.screen-sub').textContent=kr?'스토리에 등장할 캐릭터를 선택하세요':'選擇要進入劇情的角色';renderCharacterSelect()}
+$('lang').onclick=()=>{lang=lang==='zh'?'kr':'zh';updateLandingLanguage()};
+renderCharacterSelect();updateLandingLanguage();$('storyBack').onclick=()=>location.href='?lang='+lang;
+const activeCharacter=CHARACTER_CATALOG.find(x=>x.id===new URLSearchParams(location.search).get('character'));
+function loadCharacter(character){document.title=(lang==='kr'?(character.nameKr||character.name):character.name)+(lang==='kr'?' 스토리 플레이어':' 劇情播放器');$('characterScreen').hidden=true;fetch(character.modelUrl).then(r=>{if(!r.ok)throw new Error('模型資料載入失敗：'+r.status);return r.json()}).then(D=>{
+T=THREE;el=$('v');
 const buf=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
-const R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));el.appendChild(R.domElement);
+const R=new T.WebGLRenderer({antialias:true,alpha:true});R.toneMapping=T.NoToneMapping;R.outputEncoding=T.sRGBEncoding;R.setPixelRatio(Math.min(devicePixelRatio,2));el.appendChild(R.domElement);
 const S=new T.Scene,C=new T.PerspectiveCamera(35,1,5,5000),O=new T.OrbitControls(C,R.domElement);
 S.add(new T.HemisphereLight(0xffffff,0x9a88bb,.95));const L=new T.DirectionalLight(0xffffff,.3);L.position.set(1,1,.5);S.add(L);
 
 const root=new T.Group;root.rotation.x=-Math.PI/2;root.scale.setScalar(.75);root.position.y=45;S.add(root);
-const tl=new T.TextureLoader,tx={};for(const k in D.tex){const t=tx[k]=tl.load(D.tex[k]);t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping}
+const tl=new T.TextureLoader,tx={};for(const k in D.tex){const t=tx[k]=tl.load(D.tex[k]);t.encoding=T.sRGBEncoding;t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping}
 const rest=new Float32Array(buf(D.rest)),bones=D.par.map(()=>new T.Bone),tmp=new T.Object3D;
 bones.forEach((b,i)=>{b.scale.fromArray(rest,i*10);b.quaternion.fromArray(rest,i*10+3);b.position.fromArray(rest,i*10+7);(D.par[i]<0?tmp:bones[D.par[i]]).add(b)});
 tmp.updateMatrixWorld(true);
@@ -47,11 +61,18 @@ for(const p of D.parts){
  const mesh=new T.SkinnedMesh(geo(p),m);root.add(mesh);mesh.bind(skel,new T.Matrix4);mesh.frustumCulled=false}
 const i16=x=>new Int16Array(buf(x)),A={s:i16(D.s),q:i16(D.q),p:i16(D.p)},qb=new T.Quaternion,va=new T.Vector3,N=D.par.length;
 let t=0,last=0;
-function pose(){const a=Math.floor(t),z=Math.min(a+1,D.n-1),k=t-a;
+const motions={};for(const[k,m]of Object.entries(D.motions||{}))motions[k]={n:m.n,fps:m.fps,events:m.events,s:i16(m.s),q:i16(m.q),p:i16(m.p)};
+let act=null,at=0,ev=0;
+const setFace=n=>faces.forEach(m=>m.map=tx['xn_face_'+n+'.png.dds']||m.map);
+function fire(){const list=act.events;while(ev<list.length&&list[ev].t*act.fps<=at){const e=list[ev++];if(e.face!==undefined)setFace(e.face);else if(!muted&&!suppressAudio){const s=new Audio(DATA_ROOT+'sound/'+e.sound);actSounds.push(s);s.play().catch(()=>{})}}}
+let actSounds=[];
+function stopMotion(){act=null;actSounds.forEach(s=>s.pause());actSounds=[]}
+function playMotion(name){stopMotion();if(!motions[name])return;act=motions[name];at=0;ev=0;fire()}
+function pose(){const M=act||null,src=M||A,n=M?M.n:D.n,f=M?at:t,a=Math.floor(f),z=Math.min(a+1,n-1),k=f-a;
  bones.forEach((b,i)=>{const x=a*N+i,y=z*N+i;
-  b.scale.fromArray(A.s,x*3).multiplyScalar(.001);
-  b.quaternion.fromArray(A.q,x*4).normalize().slerp(qb.fromArray(A.q,y*4).normalize(),k);
-  b.position.fromArray(A.p,x*3).lerp(va.fromArray(A.p,y*3),k).multiplyScalar(1/32)})}
+  b.scale.fromArray(src.s,x*3).multiplyScalar(.001);
+  b.quaternion.fromArray(src.q,x*4).normalize().slerp(qb.fromArray(src.q,y*4).normalize(),k);
+  b.position.fromArray(src.p,x*3).lerp(va.fromArray(src.p,y*3),k).multiplyScalar(1/32)})}
 const P=D.prop,pRest=new Float32Array(buf(P.rest)),pb=P.par.map(()=>new T.Bone),pTop=new T.Object3D;
 pb.forEach((b,i)=>{b.scale.fromArray(pRest,i*10);b.quaternion.fromArray(pRest,i*10+3);b.position.fromArray(pRest,i*10+7);(P.par[i]<0?pTop:pb[P.par[i]]).add(b)});
 pTop.updateMatrixWorld(true);
@@ -59,6 +80,7 @@ const pSkel=new T.Skeleton(pb,pb.map(b=>b.matrixWorld.clone().invert()));
 pb.forEach((b,i)=>{if(P.par[i]<0)root.add(b)});
 const gun=new T.SkinnedMesh(geo(P.mesh),new T.MeshToonMaterial({skinning:true,side:T.DoubleSide,map:tx[P.mesh.t]}));
 root.add(gun);gun.bind(pSkel,new T.Matrix4);gun.frustumCulled=false;gun.visible=false;
+const fx=window.createProvokeFX({T,root,bones:pb,base:DATA_ROOT+'xn/park_provoke/'});
 const PA={s:i16(P.s),q:i16(P.q),p:i16(P.p)},PN=P.par.length;let pt=-1;
 function playProp(){pt=0;gun.visible=true;poseProp()}
 function stopProp(){pt=-1;gun.visible=false}
@@ -67,15 +89,18 @@ function poseProp(){const a=Math.floor(pt),z=Math.min(a+1,P.n-1),k=pt-a;
   b.scale.fromArray(PA.s,x*3).lerp(va.fromArray(PA.s,y*3),k).multiplyScalar(.001);
   b.quaternion.fromArray(PA.q,x*4).normalize().slerp(qb.fromArray(PA.q,y*4).normalize(),k);
   b.position.fromArray(PA.p,x*3).lerp(va.fromArray(PA.p,y*3),k).multiplyScalar(1/32)})}
-$('prop').onclick=playProp;
-let ST=D.story,sections=[],lang='zh',krStory=null;
+
+let ST=D.story,sections=[],krStory=null;
 function buildSections(data){return [...data.script.map((d,i)=>[(lang==='zh'?'劇情 ':'스토리 ')+(i+1),d]),...data.default.map((d,i)=>[(lang==='zh'?'閒聊 ':'대화 ')+(i+1),d])];}
-function fillSections(){const old=+$('sec').value||0;sections=buildSections(ST);$('sec').textContent='';sections.forEach((x,i)=>$('sec').add(new Option(x[0],i)));$('sec').value=Math.min(old,sections.length-1);}
+function fillSections(){const old=+$('sec').value||0;sections=buildSections(ST);$('sec').textContent='';sections.forEach((x,i)=>$('sec').add(new Option(x[0],i)));$('sec').value=Math.min(old,sections.length-1);renderStoryChoices()}
+function updateUILanguage(){const kr=lang==='kr';document.documentElement.lang=kr?'ko':'zh-Hant';document.title=(kr?'시오넬 스토리 플레이어':'斯奧萊爾 劇情播放器');$('lang').textContent=kr?'繁體中文':'한국어';$('lang').title=kr?'중국어 번체로 전환':'한국어로 전환';$('characterHeading').textContent=kr?'캐릭터 선택':'選擇角色';$('characterScreen').querySelector('.screen-sub').textContent=kr?'스토리에 등장할 캐릭터를 선택하세요':'選擇要進入劇情的角色';$('storyBack').textContent=kr?'캐릭터 선택으로 돌아가기':'返回角色選擇';$('backToList').textContent=kr?'목록으로 돌아가기':'返回列表';$('back').textContent=kr?'이전 대사':'上一句';$('auto').textContent=(kr?'자동: ':'自動：')+(auto?(kr?'켜짐':'開'):(kr?'꺼짐':'關'));$('mute').textContent=(kr?'소리: ':'聲音：')+(muted?(kr?'끔':'關'):(kr?'켬':'開'));$('more').textContent=kr?'▼ 클릭하여 계속':'▼ 點一下繼續';renderCharacterSelect();renderStoryChoices()}
 fillSections();
-fetch('https://raw.githubusercontent.com/UB-PARASITE/TR_Wishingstone_data/main/xn/script_xn_kr.txt').then(r=>{if(!r.ok)throw new Error('韓文劇本載入失敗：'+r.status);return r.text()}).then(s=>{krStory=JSON.parse(s.replace(/^\\uFEFF/,''));$('lang').disabled=false}).catch(e=>{console.error(e);$('lang').title='韓文劇本載入失敗'});
+function renderStoryChoices(){$('storyHeading').textContent=lang==='zh'?'選擇劇情':'스토리 선택';$('storySub').textContent=(activeCharacter?(lang==='kr'?(activeCharacter.nameKr||activeCharacter.name):activeCharacter.name):'')+(lang==='zh'?'・選擇要播放的劇情或閒聊':'・재생할 스토리 또는 대화 선택');const list=$('storyList');list.textContent='';sections.forEach((item,i)=>{const b=document.createElement('button');b.type='button';b.className='choice-card';b.innerHTML='<span class="choice-icon">▶</span><strong></strong><small></small>';b.querySelector('strong').textContent=item[0];b.querySelector('small').textContent=lang==='zh'?'開始播放':'재생 시작';b.onclick=()=>{$('storyScreen').hidden=true;$('toolbar').style.display='flex';$('stage').style.display='block';start(i);requestAnimationFrame(()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()})};list.appendChild(b)})}
+function showStorySelect(){if(typeof stopMotion==='function'){stopMotion();stopProp();fx.stop()}if(typeof bgm!=='undefined'){bgm.pause();bgm.currentTime=0}$('characterScreen').hidden=true;$('storyScreen').hidden=false;$('toolbar').style.display='none';const stage=$('stage');if(stage)stage.style.display='none';updateUILanguage()}$('backToList').onclick=showStorySelect;
+fetch(character.scriptKrUrl).then(r=>{if(!r.ok)throw new Error('韓文劇本載入失敗：'+r.status);return r.text()}).then(s=>{krStory=JSON.parse(s.replace(/^\uFEFF/,'').trim());$('lang').disabled=false}).catch(e=>{console.error(e);$('lang').title='韓文劇本載入失敗'});
 $('lang').disabled=true;
 const base=p=>p.split(/[\\/]/).pop().toLowerCase();
-const DATA_ASSET='https://raw.githubusercontent.com/UB-PARASITE/TR_Wishingstone_data/main/';
+const DATA_ASSET=DATA_ROOT;
 const assets={
  'dreamstone_bg88.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg88.png.png',
  'dreamstone_bg107.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg107.png.png',
@@ -94,25 +119,26 @@ const assets={
  'wishstone_walk2.wav':DATA_ASSET+'sound/wishstone_walk2.wav',
  'wishstone_effect1.wav':DATA_ASSET+'sound/wishstone_effect1.wav'
 };
-let lines,queue,state,hist=[],full='',typing=0,auto=false,timer=0,muted=false,bgm=new Audio,bgmName='';bgm.loop=true;
-function music(){const n=state.bgm&&state.bgm!=='off'?base(state.bgm):'';
+let lines,queue,state,hist=[],full='',typing=0,auto=false,timer=0,muted=false,suppressAudio=false,bgm=new Audio,bgmName='';bgm.loop=true;
+function music(){if(suppressAudio)return;const n=state.bgm&&state.bgm!=='off'?base(state.bgm):'';
  if(n!==bgmName){bgm.pause();bgmName='';if(assets[n]){bgm.src=assets[n];bgmName=n}}
  bgm.muted=muted;if(bgmName)bgm.play().catch(()=>{})}
 function render(instant){
  const s=state,l=s.line||{};
+ root.visible=!!s.who;
  faces.forEach(m=>m.map=tx['xn_face_'+s.facial+'.png.dds']||m.map);
  const bg=s.bg&&assets[base(s.bg)],cg=s.image&&assets[base(s.image)];
- $('stage').style.backgroundImage=bg?'url("'+bg+'")':'';
+ $('stage').style.setProperty('--stage-bg',bg?'url("'+bg+'")':'none');
  $('cg').style.display=s.image?'block':'none';$('cg').style.backgroundImage=cg?'url("'+cg+'")':'';
- const note=[];if(s.image&&!cg)note.push('插圖未載入：'+base(s.image));else if(s.bg&&!bg&&!s.image)note.push('背景未載入：'+base(s.bg));
- if(s.bgm&&s.bgm!=='off')note.push('♪ '+base(s.bgm));if(l.sound)note.push('音效：'+base(l.sound));
- if(s.motion==='park_provoke')note.push('park_provoke：僅道具演出');else if(s.motion!=='ready')note.push('缺少動作 '+s.motion+'.a1');
+ const note=[];if(s.image&&!cg)note.push((lang==='kr'?'이미지 로드 실패: ':'插圖未載入：')+base(s.image));else if(s.bg&&!bg&&!s.image)note.push((lang==='kr'?'배경 로드 실패: ':'背景未載入：')+base(s.bg));
+ 
+ if(s.motion!=='ready'&&!motions[s.motion])note.push((lang==='kr'?'동작 누락 ':'缺少動作 ')+s.motion+'.a1');
  $('tag').textContent=note.join('\n');
  $('who').textContent=s.who;full=s.text;clearInterval(typing);typing=0;
  if(instant)$('tx').textContent=full;else{let n=0;$('tx').textContent='';typing=setInterval(()=>{$('tx').textContent=full.slice(0,++n);if(n>=full.length){clearInterval(typing);typing=0;later()}},28)}
  $('ch').textContent='';
  if(l.selection)Object.entries(l.selection).forEach(([k,v])=>{const b=document.createElement('button');b.textContent=v.trim();b.onclick=()=>choose(k);$('ch').appendChild(b)});
- $('more').textContent=l.selection?'請選擇':(queue.length?'▼ 點一下繼續':'本段結束・點一下前往下一段');
+ $('more').textContent=l.selection?(lang==='kr'?'선택하세요':'請選擇'):(queue.length?(lang==='kr'?'▼ 클릭하여 계속':'▼ 點一下繼續'):(lang==='kr'?'스토리 종료 · 클릭하여 목록으로':'本段結束・點一下返回列表'));
  music()}
 function later(){clearTimeout(timer);if(auto&&!state.line.selection&&queue.length)timer=setTimeout(next,1400+full.length*40)}
 function apply(id){const l=lines[id],p=state||{facial:'0',bg:'',image:'',bgm:'',motion:'ready',who:'',text:''};
@@ -120,31 +146,32 @@ function apply(id){const l=lines[id],p=state||{facial:'0',bg:'',image:'',bgm:'',
   image:l.image==='keep'?p.image:l.image??(l.selection&&l.text===undefined?p.image:''),
   bgm:l.bgm??p.bgm,motion:l.motion??'ready',who:l.text===undefined?p.who:(l.name||''),text:l.text===undefined?p.text:l.text.replace(/<br\s*\/?>/gi,'\n')};
  render(l.text===undefined);
- if(l.motion==='park_provoke')playProp();
- if(l.sound&&!muted&&assets[base(l.sound)])new Audio(assets[base(l.sound)]).play().catch(()=>{})}
+ if(l.motion==='park_provoke'){playProp();playMotion(l.motion);fx.start()}
+ if(!suppressAudio&&l.sound&&!muted&&assets[base(l.sound)])new Audio(assets[base(l.sound)]).play().catch(()=>{})}
 const save=()=>hist.push({state,queue:queue.slice()});
 function next(forceStep=false){clearTimeout(timer);
  if(typing){clearInterval(typing);typing=0;$('tx').textContent=full;if(!forceStep){later();return}}
  if(state.line.selection)return;
- if(!queue.length){start((+$('sec').value+1)%sections.length);return}
+ if(!queue.length){showStorySelect();return}
  save();apply(queue.shift())}
 function choose(k){const branch=Object.keys(lines).filter(x=>x.startsWith(state.id+'-'+k+'-')).sort((a,b)=>a.split('-')[2]-b.split('-')[2]);
- save();queue=branch.concat(queue);if(queue.length)apply(queue.shift());else start((+$('sec').value+1)%sections.length)}
-function start(i){$('sec').value=i;lines=sections[i][1];hist=[];state=null;stopProp();
+ save();queue=branch.concat(queue);if(queue.length)apply(queue.shift());else showStorySelect()}
+function start(i){$('sec').value=i;lines=sections[i][1];hist=[];state=null;stopProp();stopMotion();fx.stop();
  queue=Object.keys(lines).filter(k=>!k.includes('-')).sort((a,b)=>a-b);apply(queue.shift())}
 $('box').onclick=next;
 $('box').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}};
-$('back').onclick=()=>{const h=hist.pop();if(!h)return;clearTimeout(timer);state=h.state;queue=h.queue;render(true)};
+$('back').onclick=()=>{const h=hist.pop();if(!h)return;clearTimeout(timer);state=h.state;queue=h.queue;stopProp();stopMotion();fx.stop();render(true)};
 $('sec').onchange=()=>start(+$('sec').value);
-$('auto').onclick=()=>{auto=!auto;$('auto').textContent='自動：'+(auto?'開':'關');$('auto').setAttribute('aria-pressed',auto);if(!typing)later()};
-$('mute').onclick=()=>{muted=!muted;$('mute').textContent='聲音：'+(muted?'關':'開');music()};
-$('lang').onclick=()=>{if(!krStory)return;const index=+$('sec').value,id=state&&state.id;lang=lang==='zh'?'kr':'zh';ST=lang==='kr'?krStory:D.story;fillSections();lines=sections[index][1];hist=[];if(id&&lines[id]){state.line=lines[id];render(true)}else start(index);$('lang').textContent=lang==='zh'?'한국어':'繁體中文';$('lang').title=lang==='zh'?'切換至韓文':'Switch to Traditional Chinese'};
+$('auto').onclick=()=>{auto=!auto;$('auto').setAttribute('aria-pressed',auto);updateUILanguage();if(!typing)later()};
+$('mute').onclick=()=>{muted=!muted;updateUILanguage();music()};
+$('lang').onclick=()=>{if(!krStory)return;const inStorySelect=!$('storyScreen').hidden;if(inStorySelect&&typeof bgm!=='undefined'){bgm.pause();bgm.currentTime=0}const index=+$('sec').value,id=state&&state.id;lang=lang==='zh'?'kr':'zh';ST=lang==='kr'?krStory:D.story;fillSections();lines=sections[index][1];hist=[];if(inStorySelect){suppressAudio=true;try{if(id&&Object.prototype.hasOwnProperty.call(lines,id)){queue=queue.filter(k=>Object.prototype.hasOwnProperty.call(lines,k));apply(id)}else start(index)}finally{suppressAudio=false}}else{if(id&&Object.prototype.hasOwnProperty.call(lines,id)){queue=queue.filter(k=>Object.prototype.hasOwnProperty.call(lines,k));apply(id)}else start(index)}updateUILanguage()};updateUILanguage();
 document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;if(e.target&&['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();next(true)}else if(e.key==='ArrowLeft'){e.preventDefault();$('back').click()}});
 const Z=ST.center_z||150;
 new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);C.aspect=w/h;C.fov=w<h?44:32;C.updateProjectionMatrix()}).observe(el);
 C.position.set(el.clientWidth<el.clientHeight?290:235,Z+12,8);O.target.set(0,Z,0);O.enablePan=false;O.minDistance=80;O.maxDistance=600;O.update();
-start(0);pose();
-R.setAnimationLoop(ms=>{const dt=Math.min((ms-last)/1000,.1)||0;last=ms;t=(t+dt*D.fps)%(D.n-1);pose();if(pt>=0){pt+=dt*P.fps;if(pt>=P.n-1)stopProp();else poseProp()}O.update();R.render(S,C)});
+pose();renderStoryChoices();showStorySelect();
+R.setAnimationLoop(ms=>{const dt=Math.min((ms-last)/1000,.1)||0;last=ms;t=(t+dt*D.fps)%(D.n-1);if(act){at+=dt*act.fps;if(at>=act.n-1){stopMotion();setFace(state.facial)}else fire()}pose();fx.update(dt);if(pt>=0){pt+=dt*P.fps;if(pt>=P.n-1)stopProp();else poseProp()}O.update();R.render(S,C)});
 
-}).catch(e=>{console.error(e);document.getElementById('tag').textContent='模型載入失敗：'+e.message});
+}).catch(e=>{console.error(e);$('characterScreen').hidden=false;$('characterList').textContent='模型載入失敗：'+e.message});}
+if(activeCharacter){document.body.classList.remove('no-character');const template=$('stageTemplate');if(template){document.body.insertBefore(template.content.cloneNode(true),$('characterScreen'));document.body.insertBefore($('toolbar'),$('stage'))}$('characterScreen').hidden=true;loadCharacter(activeCharacter)}else{document.body.classList.add('no-character');showCharacterSelect();$('toolbar').style.display='none'}
 </script></body></html>
