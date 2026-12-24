@@ -96,7 +96,11 @@ function fillSections(){const old=+$('sec').value||0;sections=buildSections(ST);
 function updateUILanguage(){const kr=lang==='kr';document.documentElement.lang=kr?'ko':'zh-Hant';document.title=(kr?'시오넬 스토리 플레이어':'斯奧萊爾 劇情播放器');$('lang').textContent=kr?'繁體中文':'한국어';$('lang').title=kr?'중국어 번체로 전환':'한국어로 전환';$('characterHeading').textContent=kr?'캐릭터 선택':'選擇角色';$('characterScreen').querySelector('.screen-sub').textContent=kr?'스토리에 등장할 캐릭터를 선택하세요':'選擇要進入劇情的角色';$('storyBack').textContent=kr?'캐릭터 선택으로 돌아가기':'返回角色選擇';$('backToList').textContent=kr?'목록으로 돌아가기':'返回列表';$('back').textContent=kr?'이전 대사':'上一句';$('auto').textContent=(kr?'자동: ':'自動：')+(auto?(kr?'켜짐':'開'):(kr?'꺼짐':'關'));$('mute').textContent=(kr?'소리: ':'聲音：')+(muted?(kr?'끔':'關'):(kr?'켬':'開'));$('more').textContent=kr?'▼ 클릭하여 계속':'▼ 點一下繼續';renderCharacterSelect();renderStoryChoices()}
 fillSections();
 function renderStoryChoices(){$('storyHeading').textContent=lang==='zh'?'選擇劇情':'스토리 선택';$('storySub').textContent=(activeCharacter?(lang==='kr'?(activeCharacter.nameKr||activeCharacter.name):activeCharacter.name):'')+(lang==='zh'?'・選擇要播放的劇情或閒聊':'・재생할 스토리 또는 대화 선택');const list=$('storyList');list.textContent='';sections.forEach((item,i)=>{const b=document.createElement('button');b.type='button';b.className='choice-card';b.innerHTML='<span class="choice-icon">▶</span><strong></strong><small></small>';b.querySelector('strong').textContent=item[0];b.querySelector('small').textContent=lang==='zh'?'開始播放':'재생 시작';b.onclick=()=>{$('storyScreen').hidden=true;$('toolbar').style.display='flex';$('stage').style.display='block';start(i);requestAnimationFrame(()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()})};list.appendChild(b)})}
+<<<<<<< HEAD
 function showStorySelect(){if(typeof stopMotion==='function'){stopMotion();stopProp();fx.stop()}if(typeof bgm!=='undefined'){bgm.pause();bgm.currentTime=0}$('characterScreen').hidden=true;$('storyScreen').hidden=false;$('toolbar').style.display='none';const stage=$('stage');if(stage)stage.style.display='none';updateUILanguage()}$('backToList').onclick=showStorySelect;
+=======
+function showStorySelect(){if(typeof bgm!=='undefined'){bgm.pause();bgm.currentTime=0}$('characterScreen').hidden=true;$('storyScreen').hidden=false;$('toolbar').style.display='none';const stage=$('stage');if(stage)stage.style.display='none';updateUILanguage()}$('backToList').onclick=showStorySelect;
+>>>>>>> dd4de2c658df97f019a44b103b76a417ccc8b038
 fetch(character.scriptKrUrl).then(r=>{if(!r.ok)throw new Error('韓文劇本載入失敗：'+r.status);return r.text()}).then(s=>{krStory=JSON.parse(s.replace(/^\uFEFF/,'').trim());$('lang').disabled=false}).catch(e=>{console.error(e);$('lang').title='韓文劇本載入失敗'});
 $('lang').disabled=true;
 const base=p=>p.split(/[\\/]/).pop().toLowerCase();
@@ -132,7 +136,11 @@ function render(instant){
  $('cg').style.display=s.image?'block':'none';$('cg').style.backgroundImage=cg?'url("'+cg+'")':'';
  const note=[];if(s.image&&!cg)note.push((lang==='kr'?'이미지 로드 실패: ':'插圖未載入：')+base(s.image));else if(s.bg&&!bg&&!s.image)note.push((lang==='kr'?'배경 로드 실패: ':'背景未載入：')+base(s.bg));
  
+<<<<<<< HEAD
  if(s.motion!=='ready'&&!motions[s.motion])note.push((lang==='kr'?'동작 누락 ':'缺少動作 ')+s.motion+'.a1');
+=======
+ if(s.motion==='park_provoke')note.push(lang==='kr'?'park_provoke: 소품 연출 전용':'park_provoke：僅道具演出');else if(s.motion!=='ready')note.push((lang==='kr'?'동작 누락 ':'缺少動作 ')+s.motion+'.a1');
+>>>>>>> dd4de2c658df97f019a44b103b76a417ccc8b038
  $('tag').textContent=note.join('\n');
  $('who').textContent=s.who;full=s.text;clearInterval(typing);typing=0;
  if(instant)$('tx').textContent=full;else{let n=0;$('tx').textContent='';typing=setInterval(()=>{$('tx').textContent=full.slice(0,++n);if(n>=full.length){clearInterval(typing);typing=0;later()}},28)}
@@ -146,7 +154,11 @@ function apply(id){const l=lines[id],p=state||{facial:'0',bg:'',image:'',bgm:'',
   image:l.image==='keep'?p.image:l.image??(l.selection&&l.text===undefined?p.image:''),
   bgm:l.bgm??p.bgm,motion:l.motion??'ready',who:l.text===undefined?p.who:(l.name||''),text:l.text===undefined?p.text:l.text.replace(/<br\s*\/?>/gi,'\n')};
  render(l.text===undefined);
+<<<<<<< HEAD
  if(l.motion==='park_provoke'){playProp();playMotion(l.motion);fx.start()}
+=======
+ if(l.motion==='park_provoke')playProp();
+>>>>>>> dd4de2c658df97f019a44b103b76a417ccc8b038
  if(!suppressAudio&&l.sound&&!muted&&assets[base(l.sound)])new Audio(assets[base(l.sound)]).play().catch(()=>{})}
 const save=()=>hist.push({state,queue:queue.slice()});
 function next(forceStep=false){clearTimeout(timer);
@@ -156,7 +168,11 @@ function next(forceStep=false){clearTimeout(timer);
  save();apply(queue.shift())}
 function choose(k){const branch=Object.keys(lines).filter(x=>x.startsWith(state.id+'-'+k+'-')).sort((a,b)=>a.split('-')[2]-b.split('-')[2]);
  save();queue=branch.concat(queue);if(queue.length)apply(queue.shift());else showStorySelect()}
+<<<<<<< HEAD
 function start(i){$('sec').value=i;lines=sections[i][1];hist=[];state=null;stopProp();stopMotion();fx.stop();
+=======
+function start(i){$('sec').value=i;lines=sections[i][1];hist=[];state=null;stopProp();
+>>>>>>> dd4de2c658df97f019a44b103b76a417ccc8b038
  queue=Object.keys(lines).filter(k=>!k.includes('-')).sort((a,b)=>a-b);apply(queue.shift())}
 $('box').onclick=next;
 $('box').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}};
@@ -170,7 +186,11 @@ const Z=ST.center_z||150;
 new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);C.aspect=w/h;C.fov=w<h?44:32;C.updateProjectionMatrix()}).observe(el);
 C.position.set(el.clientWidth<el.clientHeight?290:235,Z+12,8);O.target.set(0,Z,0);O.enablePan=false;O.minDistance=80;O.maxDistance=600;O.update();
 pose();renderStoryChoices();showStorySelect();
+<<<<<<< HEAD
 R.setAnimationLoop(ms=>{const dt=Math.min((ms-last)/1000,.1)||0;last=ms;t=(t+dt*D.fps)%(D.n-1);if(act){at+=dt*act.fps;if(at>=act.n-1){stopMotion();setFace(state.facial)}else fire()}pose();fx.update(dt);if(pt>=0){pt+=dt*P.fps;if(pt>=P.n-1)stopProp();else poseProp()}O.update();R.render(S,C)});
+=======
+R.setAnimationLoop(ms=>{const dt=Math.min((ms-last)/1000,.1)||0;last=ms;t=(t+dt*D.fps)%(D.n-1);pose();if(pt>=0){pt+=dt*P.fps;if(pt>=P.n-1)stopProp();else poseProp()}O.update();R.render(S,C)});
+>>>>>>> dd4de2c658df97f019a44b103b76a417ccc8b038
 
 }).catch(e=>{console.error(e);$('characterScreen').hidden=false;$('characterList').textContent='模型載入失敗：'+e.message});}
 if(activeCharacter){document.body.classList.remove('no-character');const template=$('stageTemplate');if(template){document.body.insertBefore(template.content.cloneNode(true),$('characterScreen'));document.body.insertBefore($('toolbar'),$('stage'))}$('characterScreen').hidden=true;loadCharacter(activeCharacter)}else{document.body.classList.add('no-character');showCharacterSelect();$('toolbar').style.display='none'}
