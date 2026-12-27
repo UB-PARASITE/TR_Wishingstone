@@ -29,7 +29,7 @@ button,select,label{font:inherit;font-size:13px;background:var(--box);color:var(
 const $=i=>document.getElementById(i);
 let lang=new URLSearchParams(location.search).get('lang')==='kr'?'kr':'zh';
 const DATA_ROOT='https://raw.githubusercontent.com/UB-PARASITE/TR_Wishingstone_data/main/';
-const CHARACTER_CATALOG=[{id:'sionel',name:'斯奧萊爾',nameKr:'시오넬',description:'願望之石・目前可用角色',descriptionKr:'소원의 돌 · 현재 이용 가능한 캐릭터',modelUrl:DATA_ROOT+'xn/model.json',scriptUrl:DATA_ROOT+'xn/script_xn.txt',scriptKrUrl:DATA_ROOT+'xn/script_xn_kr.txt'}];
+const CHARACTER_CATALOG=[{id:'sionel',name:'斯奧萊爾',nameKr:'시오넬',description:'願望之石・目前可用角色',descriptionKr:'소원의 돌 · 현재 이용 가능한 캐릭터',modelUrl:DATA_ROOT+'xn/model.json',scriptUrl:DATA_ROOT+'xn/script_xn.txt',scriptKrUrl:DATA_ROOT+'xn/script_xn_kr.txt'},{id:'el',name:'伊林斯',nameKr:'엘림스',description:'願望之石・伊林斯',descriptionKr:'소원의 돌 · '+'엘림스',modelUrl:DATA_ROOT+'el/model.json',scriptUrl:DATA_ROOT+'el/script_el.txt',scriptKrUrl:DATA_ROOT+'el/script_el_kr.txt'}];
 function renderCharacterSelect(){const list=$('characterList');list.textContent='';CHARACTER_CATALOG.forEach(ch=>{const b=document.createElement('button');b.type='button';b.className='choice-card';b.innerHTML='<span class="choice-icon">✦</span><strong></strong><small></small>';b.querySelector('strong').textContent=lang==='kr'?(ch.nameKr||ch.name):ch.name;b.querySelector('small').textContent=lang==='kr'?(ch.descriptionKr||ch.description):ch.description;b.onclick=()=>{location.href='?character='+encodeURIComponent(ch.id)+'&lang='+lang};list.appendChild(b)})}
 function showCharacterSelect(){$('characterScreen').hidden=false;$('storyScreen').hidden=true;$('toolbar').style.display='none';const stage=$('stage');if(stage)stage.remove()}
 function updateLandingLanguage(){const kr=lang==='kr';document.documentElement.lang=kr?'ko':'zh-Hant';$('lang').textContent=kr?'繁體中文':'한국어';$('lang').title=kr?'중국어 번체로 전환':'한국어로 전환';$('characterHeading').textContent=kr?'캐릭터 선택':'選擇角色';$('characterScreen').querySelector('.screen-sub').textContent=kr?'스토리에 등장할 캐릭터를 선택하세요':'選擇要進入劇情的角色';renderCharacterSelect()}
@@ -57,13 +57,13 @@ function geo(p){const g=new T.BufferGeometry,A=(n,a,k)=>g.setAttribute(n,new T.B
 const faces=[];
 for(const p of D.parts){
  const m=new T.MeshToonMaterial({skinning:true,side:T.DoubleSide,map:p.t?tx[p.t]:null,alphaTest:p.t&&p.t.includes('_a3')?.5:0});
- if(p.key==='xn_face_001'||p.key==='xn_head_001_1')faces.push(m);
+ if(p.key.endsWith('_face_001')||p.key==='xn_head_001_1')faces.push(m);
  const mesh=new T.SkinnedMesh(geo(p),m);root.add(mesh);mesh.bind(skel,new T.Matrix4);mesh.frustumCulled=false}
 const i16=x=>new Int16Array(buf(x)),A={s:i16(D.s),q:i16(D.q),p:i16(D.p)},qb=new T.Quaternion,va=new T.Vector3,N=D.par.length;
 let t=0,last=0;
 const motions={};for(const[k,m]of Object.entries(D.motions||{}))motions[k]={n:m.n,fps:m.fps,events:m.events,s:i16(m.s),q:i16(m.q),p:i16(m.p)};
 let act=null,at=0,ev=0;
-const setFace=n=>faces.forEach(m=>m.map=tx['xn_face_'+n+'.png.dds']||m.map);
+const setFace=n=>faces.forEach(m=>m.map=tx[(D.face||'xn')+'_face_'+n+'.png.dds']||m.map);
 function fire(){const list=act.events;while(ev<list.length&&list[ev].t*act.fps<=at){const e=list[ev++];if(e.face!==undefined)setFace(e.face);else if(!muted&&!suppressAudio){const s=new Audio(DATA_ROOT+'sound/'+e.sound);actSounds.push(s);s.play().catch(()=>{})}}}
 let actSounds=[];
 function stopMotion(){act=null;actSounds.forEach(s=>s.pause());actSounds=[]}
@@ -73,27 +73,44 @@ function pose(){const M=act||null,src=M||A,n=M?M.n:D.n,f=M?at:t,a=Math.floor(f),
   b.scale.fromArray(src.s,x*3).multiplyScalar(.001);
   b.quaternion.fromArray(src.q,x*4).normalize().slerp(qb.fromArray(src.q,y*4).normalize(),k);
   b.position.fromArray(src.p,x*3).lerp(va.fromArray(src.p,y*3),k).multiplyScalar(1/32)})}
-const P=D.prop,pRest=new Float32Array(buf(P.rest)),pb=P.par.map(()=>new T.Bone),pTop=new T.Object3D;
+let pt=-1,P=null,playProp=()=>{},stopProp=()=>{},poseProp=()=>{},fx={start(){},stop(){},update(){}},poseCards=null;
+if(D.prop){P=D.prop;
+const pRest=new Float32Array(buf(P.rest)),pb=P.par.map(()=>new T.Bone),pTop=new T.Object3D;
 pb.forEach((b,i)=>{b.scale.fromArray(pRest,i*10);b.quaternion.fromArray(pRest,i*10+3);b.position.fromArray(pRest,i*10+7);(P.par[i]<0?pTop:pb[P.par[i]]).add(b)});
 pTop.updateMatrixWorld(true);
 const pSkel=new T.Skeleton(pb,pb.map(b=>b.matrixWorld.clone().invert()));
 pb.forEach((b,i)=>{if(P.par[i]<0)root.add(b)});
 const gun=new T.SkinnedMesh(geo(P.mesh),new T.MeshToonMaterial({skinning:true,side:T.DoubleSide,map:tx[P.mesh.t]}));
 root.add(gun);gun.bind(pSkel,new T.Matrix4);gun.frustumCulled=false;gun.visible=false;
-const fx=window.createProvokeFX({T,root,bones:pb,base:DATA_ROOT+'xn/park_provoke/'});
-const PA={s:i16(P.s),q:i16(P.q),p:i16(P.p)},PN=P.par.length;let pt=-1;
-function playProp(){pt=0;gun.visible=true;poseProp()}
-function stopProp(){pt=-1;gun.visible=false}
-function poseProp(){const a=Math.floor(pt),z=Math.min(a+1,P.n-1),k=pt-a;
+fx=window.createProvokeFX({T,root,bones:pb,base:DATA_ROOT+'xn/park_provoke/'});
+const PA={s:i16(P.s),q:i16(P.q),p:i16(P.p)},PN=P.par.length;;
+playProp=function(){pt=0;gun.visible=true;poseProp()}
+stopProp=function(){pt=-1;gun.visible=false}
+poseProp=function(){const a=Math.floor(pt),z=Math.min(a+1,P.n-1),k=pt-a;
  pb.forEach((b,i)=>{const x=a*PN+i,y=z*PN+i;
   b.scale.fromArray(PA.s,x*3).lerp(va.fromArray(PA.s,y*3),k).multiplyScalar(.001);
   b.quaternion.fromArray(PA.q,x*4).normalize().slerp(qb.fromArray(PA.q,y*4).normalize(),k);
   b.position.fromArray(PA.p,x*3).lerp(va.fromArray(PA.p,y*3),k).multiplyScalar(1/32)})}
+}
+if(D.cards){
+const CD=D.cards,cRest=new Float32Array(buf(CD.rest)),cb=CD.par.map(()=>new T.Bone),cTop=new T.Object3D,cards=new T.Group;
+cb.forEach((b,i)=>{b.scale.fromArray(cRest,i*10);b.quaternion.fromArray(cRest,i*10+3);b.position.fromArray(cRest,i*10+7);(CD.par[i]<0?cTop:cb[CD.par[i]]).add(b)});
+cTop.updateMatrixWorld(true);
+const cSkel=new T.Skeleton(cb,cb.map(b=>b.matrixWorld.clone().invert()));
+root.add(cards);cb.forEach((b,i)=>{if(CD.par[i]<0)root.add(b)});
+for(const p of CD.parts){const m=new T.SkinnedMesh(geo(p),new T.MeshToonMaterial({skinning:true,side:T.DoubleSide,map:tx[p.t]}));cards.add(m);root.updateMatrixWorld(true);m.bind(cSkel,new T.Matrix4);m.frustumCulled=false}
+const CA={s:i16(CD.s),q:i16(CD.q),p:i16(CD.p)},CN=CD.par.length;let ct=0;
+poseCards=function(dt){ct=(ct+dt*CD.fps)%(CD.n-1);const a=Math.floor(ct),z=Math.min(a+1,CD.n-1),k=ct-a;
+ cb.forEach((b,i)=>{const x=a*CN+i,y=z*CN+i;
+  b.scale.fromArray(CA.s,x*3).lerp(va.fromArray(CA.s,y*3),k).multiplyScalar(.001);
+  b.quaternion.fromArray(CA.q,x*4).normalize().slerp(qb.fromArray(CA.q,y*4).normalize(),k);
+  b.position.fromArray(CA.p,x*3).lerp(va.fromArray(CA.p,y*3),k).multiplyScalar(1/32)})}
+}
 
 let ST=D.story,sections=[],krStory=null;
 function buildSections(data){return [...data.script.map((d,i)=>[(lang==='zh'?'劇情 ':'스토리 ')+(i+1),d]),...data.default.map((d,i)=>[(lang==='zh'?'閒聊 ':'대화 ')+(i+1),d])];}
 function fillSections(){const old=+$('sec').value||0;sections=buildSections(ST);$('sec').textContent='';sections.forEach((x,i)=>$('sec').add(new Option(x[0],i)));$('sec').value=Math.min(old,sections.length-1);renderStoryChoices()}
-function updateUILanguage(){const kr=lang==='kr';document.documentElement.lang=kr?'ko':'zh-Hant';document.title=(kr?'시오넬 스토리 플레이어':'斯奧萊爾 劇情播放器');$('lang').textContent=kr?'繁體中文':'한국어';$('lang').title=kr?'중국어 번체로 전환':'한국어로 전환';$('characterHeading').textContent=kr?'캐릭터 선택':'選擇角色';$('characterScreen').querySelector('.screen-sub').textContent=kr?'스토리에 등장할 캐릭터를 선택하세요':'選擇要進入劇情的角色';$('storyBack').textContent=kr?'캐릭터 선택으로 돌아가기':'返回角色選擇';$('backToList').textContent=kr?'목록으로 돌아가기':'返回列表';$('back').textContent=kr?'이전 대사':'上一句';$('auto').textContent=(kr?'자동: ':'自動：')+(auto?(kr?'켜짐':'開'):(kr?'꺼짐':'關'));$('mute').textContent=(kr?'소리: ':'聲音：')+(muted?(kr?'끔':'關'):(kr?'켬':'開'));$('more').textContent=kr?'▼ 클릭하여 계속':'▼ 點一下繼續';renderCharacterSelect();renderStoryChoices()}
+function updateUILanguage(){const kr=lang==='kr';document.documentElement.lang=kr?'ko':'zh-Hant';document.title=kr?(activeCharacter.nameKr+' 스토리 플레이어'):(activeCharacter.name+' 劇情播放器');$('lang').textContent=kr?'繁體中文':'한국어';$('lang').title=kr?'중국어 번체로 전환':'한국어로 전환';$('characterHeading').textContent=kr?'캐릭터 선택':'選擇角色';$('characterScreen').querySelector('.screen-sub').textContent=kr?'스토리에 등장할 캐릭터를 선택하세요':'選擇要進入劇情的角色';$('storyBack').textContent=kr?'캐릭터 선택으로 돌아가기':'返回角色選擇';$('backToList').textContent=kr?'목록으로 돌아가기':'返回列表';$('back').textContent=kr?'이전 대사':'上一句';$('auto').textContent=(kr?'자동: ':'自動：')+(auto?(kr?'켜짐':'開'):(kr?'꺼짐':'關'));$('mute').textContent=(kr?'소리: ':'聲音：')+(muted?(kr?'끔':'關'):(kr?'켬':'開'));$('more').textContent=kr?'▼ 클릭하여 계속':'▼ 點一下繼續';renderCharacterSelect();renderStoryChoices()}
 fillSections();
 function renderStoryChoices(){$('storyHeading').textContent=lang==='zh'?'選擇劇情':'스토리 선택';$('storySub').textContent=(activeCharacter?(lang==='kr'?(activeCharacter.nameKr||activeCharacter.name):activeCharacter.name):'')+(lang==='zh'?'・選擇要播放的劇情或閒聊':'・재생할 스토리 또는 대화 선택');const list=$('storyList');list.textContent='';sections.forEach((item,i)=>{const b=document.createElement('button');b.type='button';b.className='choice-card';b.innerHTML='<span class="choice-icon">▶</span><strong></strong><small></small>';b.querySelector('strong').textContent=item[0];b.querySelector('small').textContent=lang==='zh'?'開始播放':'재생 시작';b.onclick=()=>{$('storyScreen').hidden=true;$('toolbar').style.display='flex';$('stage').style.display='block';start(i);requestAnimationFrame(()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()})};list.appendChild(b)})}
 function showStorySelect(){if(typeof stopMotion==='function'){stopMotion();stopProp();fx.stop()}if(typeof bgm!=='undefined'){bgm.pause();bgm.currentTime=0}$('characterScreen').hidden=true;$('storyScreen').hidden=false;$('toolbar').style.display='none';const stage=$('stage');if(stage)stage.style.display='none';updateUILanguage()}$('backToList').onclick=showStorySelect;
@@ -102,6 +119,19 @@ $('lang').disabled=true;
 const base=p=>p.split(/[\\/]/).pop().toLowerCase();
 const DATA_ASSET=DATA_ROOT;
 const assets={
+ 'dreamstone_bg03.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg03.png.png',
+ 'dreamstone_bg05.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg05.png.png',
+ 'dreamstone_bg116.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg116.png.png',
+ 'dreamstone_bg118.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg118.png.png',
+ 'dreamstone_bg141.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg141.png.png',
+ 'dreamstone_bg142.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg142.png.png',
+ 'dreamstone_bg143.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg143.png.png',
+ 'dreamstone_bg144.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg144.png.png',
+ 'dreamstone_bg145.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg145.png.png',
+ 'dreamstone_bg146.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg146.png.png',
+ 'dreamstone_bg147.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg147.png.png',
+ 'dreamstone_bg148.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg148.png.png',
+ 'dreamstone_bg55.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg55.png.png',
  'dreamstone_bg88.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg88.png.png',
  'dreamstone_bg107.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg107.png.png',
  'dreamstone_bg121.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg121.png.png',
@@ -126,7 +156,7 @@ function music(){if(suppressAudio)return;const n=state.bgm&&state.bgm!=='off'?ba
 function render(instant){
  const s=state,l=s.line||{};
  root.visible=!!s.who;
- faces.forEach(m=>m.map=tx['xn_face_'+s.facial+'.png.dds']||m.map);
+ faces.forEach(m=>m.map=tx[(D.face||'xn')+'_face_'+s.facial+'.png.dds']||m.map);
  const bg=s.bg&&assets[base(s.bg)],cg=s.image&&assets[base(s.image)];
  $('stage').style.setProperty('--stage-bg',bg?'url("'+bg+'")':'none');
  $('cg').style.display=s.image?'block':'none';$('cg').style.backgroundImage=cg?'url("'+cg+'")':'';
@@ -170,7 +200,7 @@ const Z=ST.center_z||150;
 new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);C.aspect=w/h;C.fov=w<h?44:32;C.updateProjectionMatrix()}).observe(el);
 C.position.set(el.clientWidth<el.clientHeight?290:235,Z+12,8);O.target.set(0,Z,0);O.enablePan=false;O.minDistance=80;O.maxDistance=600;O.update();
 pose();renderStoryChoices();showStorySelect();
-R.setAnimationLoop(ms=>{const dt=Math.min((ms-last)/1000,.1)||0;last=ms;t=(t+dt*D.fps)%(D.n-1);if(act){at+=dt*act.fps;if(at>=act.n-1){stopMotion();setFace(state.facial)}else fire()}pose();fx.update(dt);if(pt>=0){pt+=dt*P.fps;if(pt>=P.n-1)stopProp();else poseProp()}O.update();R.render(S,C)});
+R.setAnimationLoop(ms=>{const dt=Math.min((ms-last)/1000,.1)||0;last=ms;t=(t+dt*D.fps)%(D.n-1);if(act){at+=dt*act.fps;if(at>=act.n-1){stopMotion();setFace(state.facial)}else fire()}pose();fx.update(dt);if(poseCards)poseCards(dt);if(pt>=0){pt+=dt*P.fps;if(pt>=P.n-1)stopProp();else poseProp()}O.update();R.render(S,C)});
 
 }).catch(e=>{console.error(e);$('characterScreen').hidden=false;$('characterList').textContent='模型載入失敗：'+e.message});}
 if(activeCharacter){document.body.classList.remove('no-character');const template=$('stageTemplate');if(template){document.body.insertBefore(template.content.cloneNode(true),$('characterScreen'));document.body.insertBefore($('toolbar'),$('stage'))}$('characterScreen').hidden=true;loadCharacter(activeCharacter)}else{document.body.classList.add('no-character');showCharacterSelect();$('toolbar').style.display='none'}
