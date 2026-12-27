@@ -64,7 +64,7 @@ let t=0,last=0;
 const motions={};for(const[k,m]of Object.entries(D.motions||{}))motions[k]={n:m.n,fps:m.fps,events:m.events,s:i16(m.s),q:i16(m.q),p:i16(m.p)};
 let act=null,at=0,ev=0;
 const setFace=n=>faces.forEach(m=>m.map=tx[(D.face||'xn')+'_face_'+n+'.png.dds']||m.map);
-function fire(){const list=act.events;while(ev<list.length&&list[ev].t*act.fps<=at){const e=list[ev++];if(e.face!==undefined)setFace(e.face);else if(!muted&&!suppressAudio){const s=new Audio(DATA_ROOT+'sound/'+e.sound);actSounds.push(s);s.play().catch(()=>{})}}}
+function fire(){const list=act.events;while(ev<list.length&&list[ev].t*act.fps<=at){const e=list[ev++];if(e.face!==undefined)setFace(e.face);else if(!muted&&!suppressAudio){const s=playAudio(e.sound);actSounds.push(s);s.play().catch(()=>{})}}}
 let actSounds=[];
 function stopMotion(){act=null;actSounds.forEach(s=>s.pause());actSounds=[]}
 function playMotion(name){stopMotion();if(!motions[name])return;act=motions[name];at=0;ev=0;fire()}
@@ -117,6 +117,7 @@ function showStorySelect(){if(typeof stopMotion==='function'){stopMotion();stopP
 fetch(character.scriptKrUrl).then(r=>{if(!r.ok)throw new Error('韓文劇本載入失敗：'+r.status);return r.text()}).then(s=>{krStory=JSON.parse(s.replace(/^\uFEFF/,'').trim());$('lang').disabled=false}).catch(e=>{console.error(e);$('lang').title='韓文劇本載入失敗'});
 $('lang').disabled=true;
 const base=p=>p.split(/[\\/]/).pop().toLowerCase();
+const normalizeAssetPath=p=>String(p||'').replace(/\\/g,'/').replace(/^\/+/,''),assetUrl=p=>{const path=normalizeAssetPath(p);return path?(assets[base(path)]||DATA_ROOT+path):''},audioUrl=p=>{const path=normalizeAssetPath(p);return path?(assets[base(path)]||DATA_ROOT+(path.startsWith('sound/')?path:'sound/'+path)):''},playAudio=p=>{const url=audioUrl(p);if(!url)return null;const a=new Audio(url);a.addEventListener('error',()=>console.warn('音效載入失敗：',p,url),{once:true});a.play().catch(e=>console.warn('音效播放失敗：',p,e));return a};
 const DATA_ASSET=DATA_ROOT;
 const assets={
  'dreamstone_bg03.png':DATA_ASSET+'gui2/2022_Horizon/Lobby/DreamStone/dreamstone_bg03.png.png',
@@ -151,13 +152,13 @@ const assets={
 };
 let lines,queue,state,hist=[],full='',typing=0,auto=false,timer=0,muted=false,suppressAudio=false,bgm=new Audio,bgmName='';bgm.loop=true;
 function music(){if(suppressAudio)return;const n=state.bgm&&state.bgm!=='off'?base(state.bgm):'';
- if(n!==bgmName){bgm.pause();bgmName='';if(assets[n]){bgm.src=assets[n];bgmName=n}}
+ if(n!==bgmName){bgm.pause();bgmName='';const url=state.bgm&&state.bgm!=='off'?audioUrl(state.bgm):'';if(url){bgm.src=url;bgmName=n}}
  bgm.muted=muted;if(bgmName)bgm.play().catch(()=>{})}
 function render(instant){
  const s=state,l=s.line||{};
  root.visible=!!s.who;
  faces.forEach(m=>m.map=tx[(D.face||'xn')+'_face_'+s.facial+'.png.dds']||m.map);
- const bg=s.bg&&assets[base(s.bg)],cg=s.image&&assets[base(s.image)];
+ const bg=s.bg&&assetUrl(s.bg),cg=s.image&&assetUrl(s.image);
  $('stage').style.setProperty('--stage-bg',bg?'url("'+bg+'")':'none');
  $('cg').style.display=s.image?'block':'none';$('cg').style.backgroundImage=cg?'url("'+cg+'")':'';
  const note=[];if(s.image&&!cg)note.push((lang==='kr'?'이미지 로드 실패: ':'插圖未載入：')+base(s.image));else if(s.bg&&!bg&&!s.image)note.push((lang==='kr'?'배경 로드 실패: ':'背景未載入：')+base(s.bg));
@@ -177,7 +178,7 @@ function apply(id){const l=lines[id],p=state||{facial:'0',bg:'',image:'',bgm:'',
   bgm:l.bgm??p.bgm,motion:l.motion??'ready',who:l.text===undefined?p.who:(l.name||''),text:l.text===undefined?p.text:l.text.replace(/<br\s*\/?>/gi,'\n')};
  render(l.text===undefined);
  if(l.motion==='park_provoke'){playProp();playMotion(l.motion);fx.start()}
- if(!suppressAudio&&l.sound&&!muted&&assets[base(l.sound)])new Audio(assets[base(l.sound)]).play().catch(()=>{})}
+ if(!suppressAudio&&l.sound&&!muted)playAudio(l.sound)}
 const save=()=>hist.push({state,queue:queue.slice()});
 function next(forceStep=false){clearTimeout(timer);
  if(typing){clearInterval(typing);typing=0;$('tx').textContent=full;if(!forceStep){later();return}}
